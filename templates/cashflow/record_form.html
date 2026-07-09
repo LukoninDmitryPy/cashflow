@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h1 class="h3 mb-4">{{ page_title }}</h1>
+
+        <form method="post" novalidate id="record-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="invalid-feedback d-block">{{ field.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+                <a href="{% url 'cashflow:list' %}" class="btn btn-outline-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        initDependentSelects({
+            typeSelectId: 'id_transaction_type',
+            categorySelectId: 'id_category',
+            subcategorySelectId: 'id_subcategory',
+            allowEmpty: false,
+        });
+
+        const form = document.getElementById('record-form');
+        form.addEventListener('submit', function (event) {
+            const requiredIds = [
+                'id_created_at',
+                'id_status',
+                'id_transaction_type',
+                'id_category',
+                'id_subcategory',
+                'id_amount',
+            ];
+            let valid = true;
+            requiredIds.forEach(function (id) {
+                const el = document.getElementById(id);
+                if (!el || !el.value) {
+                    valid = false;
+                    el && el.classList.add('is-invalid');
+                } else {
+                    el.classList.remove('is-invalid');
+                }
+            });
+            const amount = document.getElementById('id_amount');
+            if (amount && Number(amount.value) <= 0) {
+                valid = false;
+                amount.classList.add('is-invalid');
+            }
+            if (!valid) {
+                event.preventDefault();
+                alert('Заполните обязательные поля: дата, статус, тип, категория, подкатегория и сумма > 0.');
+            }
+        });
+    });
+</script>
+{% endblock %}

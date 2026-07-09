@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Справочники{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Управление справочниками</h1>
+<p class="text-muted mb-4">
+    Подкатегории привязаны к категориям, категории — к типам операций.
+</p>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Статусы</div>
+            <div class="card-body">
+                <form method="post" action="{% url 'dictionaries:create' 'statuses' %}" class="row g-2 mb-3">
+                    {% csrf_token %}
+                    <div class="col">{{ status_form.name }}</div>
+                    <div class="col-auto">
+                        <button class="btn btn-primary" type="submit">Добавить</button>
+                    </div>
+                </form>
+                <ul class="list-group list-group-flush">
+                    {% for item in statuses %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>{{ item.name }}</span>
+                            <span class="d-flex gap-1">
+                                <a href="{% url 'dictionaries:edit' 'statuses' item.pk %}" class="btn btn-sm btn-outline-secondary">Изменить</a>
+                                <form method="post" action="{% url 'dictionaries:delete' 'statuses' item.pk %}" onsubmit="return confirm('Удалить статус?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                                </form>
+                            </span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-muted">Пока пусто</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Типы</div>
+            <div class="card-body">
+                <form method="post" action="{% url 'dictionaries:create' 'types' %}" class="row g-2 mb-3">
+                    {% csrf_token %}
+                    <div class="col">{{ type_form.name }}</div>
+                    <div class="col-auto">
+                        <button class="btn btn-primary" type="submit">Добавить</button>
+                    </div>
+                </form>
+                <ul class="list-group list-group-flush">
+                    {% for item in types %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>{{ item.name }}</span>
+                            <span class="d-flex gap-1">
+                                <a href="{% url 'dictionaries:edit' 'types' item.pk %}" class="btn btn-sm btn-outline-secondary">Изменить</a>
+                                <form method="post" action="{% url 'dictionaries:delete' 'types' item.pk %}" onsubmit="return confirm('Удалить тип?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                                </form>
+                            </span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-muted">Пока пусто</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Категории</div>
+            <div class="card-body">
+                <form method="post" action="{% url 'dictionaries:create' 'categories' %}" class="row g-2 mb-3">
+                    {% csrf_token %}
+                    <div class="col-md-5">{{ category_form.name }}</div>
+                    <div class="col-md-5">{{ category_form.transaction_type }}</div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary w-100" type="submit">+</button>
+                    </div>
+                </form>
+                <ul class="list-group list-group-flush">
+                    {% for item in categories %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>{{ item.name }} <span class="text-muted">→ {{ item.transaction_type }}</span></span>
+                            <span class="d-flex gap-1">
+                                <a href="{% url 'dictionaries:edit' 'categories' item.pk %}" class="btn btn-sm btn-outline-secondary">Изменить</a>
+                                <form method="post" action="{% url 'dictionaries:delete' 'categories' item.pk %}" onsubmit="return confirm('Удалить категорию?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                                </form>
+                            </span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-muted">Пока пусто</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Подкатегории</div>
+            <div class="card-body">
+                <form method="post" action="{% url 'dictionaries:create' 'subcategories' %}" class="row g-2 mb-3">
+                    {% csrf_token %}
+                    <div class="col-md-5">{{ subcategory_form.name }}</div>
+                    <div class="col-md-5">{{ subcategory_form.category }}</div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary w-100" type="submit">+</button>
+                    </div>
+                </form>
+                <ul class="list-group list-group-flush">
+                    {% for item in subcategories %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                {{ item.name }}
+                                <span class="text-muted">→ {{ item.category.name }} ({{ item.category.transaction_type }})</span>
+                            </span>
+                            <span class="d-flex gap-1">
+                                <a href="{% url 'dictionaries:edit' 'subcategories' item.pk %}" class="btn btn-sm btn-outline-secondary">Изменить</a>
+                                <form method="post" action="{% url 'dictionaries:delete' 'subcategories' item.pk %}" onsubmit="return confirm('Удалить подкатегорию?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                                </form>
+                            </span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-muted">Пока пусто</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
